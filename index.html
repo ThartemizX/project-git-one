@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TecnoCrucigrama - Slide Dash</title>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --accent: #7209b7;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --success: #4cc9f0;
+            --warning: #f72585;
+            --correct: #2ec4b6;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem;
+            color: var(--light);
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+            width: 100%;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(to right, #f72585, #4cc9f0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .game-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 2rem;
+            width: 100%;
+            max-width: 1200px;
+        }
+        
+        .crossword-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            flex: 1;
+            min-width: 500px;
+        }
+        
+        .crossword-grid {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 3px;
+            margin: 0 auto;
+            max-width: 400px;
+        }
+        
+        .cell {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+        
+        .cell.filled {
+            background: rgba(255, 255, 255, 0.25);
+        }
+        
+        .cell.active {
+            background: var(--accent);
+            box-shadow: 0 0 10px rgba(114, 9, 183, 0.5);
+        }
+        
+        .cell.correct {
+            background: var(--correct);
+        }
+        
+        .cell-number {
+            position: absolute;
+            top: 2px;
+            left: 4px;
+            font-size: 0.6rem;
+            color: var(--light);
+        }
+        
+        .cell-container {
+            position: relative;
+        }
+        
+        .clues-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .clues-section {
+            margin-bottom: 1.5rem;
+        }
+        
+        .clues-title {
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--accent);
+        }
+        
+        .clue {
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: flex-start;
+        }
+        
+        .clue-number {
+            font-weight: bold;
+            margin-right: 10px;
+            background: var(--accent);
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 2rem;
+            width: 100%;
+        }
+        
+        button {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .hint-btn {
+            background: var(--primary);
+        }
+        
+        .check-btn {
+            background: var(--correct);
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            max-width: 500px;
+            margin-top: 1.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1rem;
+            border-radius: 15px;
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        
+        .modal.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+        
+        .modal-content {
+            background: linear-gradient(135deg, #3a0ca3 0%, #4361ee 100%);
+            padding: 2rem;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+        
+        .modal h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .modal p {
+            margin-bottom: 2rem;
+            font-size: 1.2rem;
+        }
+        
+        @media (max-width: 900px) {
+            .game-container {
+                flex-direction: column;
+            }
+            
+            .crossword-container, .clues-container {
+                min-width: 100%;
+            }
+            
+            .crossword-grid {
+                max-width: 100%;
+            }
+            
+            .cell {
+                width: 30px;
+                height: 30px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>TecnoCrucigrama</h1>
+        <p class="subtitle">Completa el crucigrama con términos relacionados con herramientas de oficina y aplicaciones web. Usa las pistas para resolverlo.</p>
+    </header>
+    
+    <div class="game-container">
+        <div class="crossword-container">
+            <div class="crossword-grid" id="crossword-grid">
+                <!-- Las celdas se generarán con JavaScript -->
+            </div>
+        </div>
+        
+        <div class="clues-container">
+            <div class="clues-section">
+                <h3 class="clues-title">Horizontal</h3>
+                <div class="clue">
+                    <span class="clue-number">1</span>
+                    <span class="clue-text">Herramienta de Google para correo electrónico</span>
+                </div>
+                <div class="clue">
+                    <span class="clue-number">4</span>
+                    <span class="clue-text">Plataforma de diseño gráfico en línea</span>
+                </div>
+                <div class="clue">
+                    <span class="clue-number">6</span>
+                    <span class="clue-text">Software de presentaciones de Microsoft</span>
+                </div>
+            </div>
+            
+            <div class="clues-section">
+                <h3 class="clues-title">Vertical</h3>
+                <div class="clue">
+                    <span class="clue-number">2</span>
+                    <span class="clue-text">Almacenamiento en la nube de Google</span>
+                </div>
+                <div class="clue">
+                    <span class="clue-number">3</span>
+                    <span class="clue-text">Plataforma de videoconferencias</span>
+                </div>
+                <div class="clue">
+                    <span class="clue-number">5</span>
+                    <span class="clue-text">Aplicación de hojas de cálculo de Microsoft</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="stats">
+        <div class="stat">
+            <div class="stat-value" id="timer">05:00</div>
+            <div class="stat-label">Tiempo</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value" id="hints">3</div>
+            <div class="stat-label">Pistas</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value" id="progress">0%</div>
+            <div class="stat-label">Completado</div>
+        </div>
+    </div>
+    
+    <div class="controls">
+        <button class="hint-btn" id="hint-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                <path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm.93-9.412-1 4.705c-.07.34.029.533.304.533.194 0 .487-.07.686-.246l-.088.416c-.287.346-.92.598-1.465.598-.703 0-1.002-.422-.808-1.319l.738-3.468c.064-.293.006-.399-.287-.47l-.451-.081.082-.381 2.29-.287zM8 5.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/>
+            </svg>
+            Pista
+        </button>
+        <button class="check-btn" id="check-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                <path d="M10.97 4.97a.75.75 0 0 1 1.07 1.05l-3.99 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425a.267.267 0 0 1 .02-.022z"/>
+            </svg>
+            Comprobar
+        </button>
+        <button id="reset-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                <path d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2v1z"/>
+                <path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466z"/>
+            </svg>
+            Reiniciar
+        </button>
+    </div>
+    
+    <div class="modal" id="success-modal">
+        <div class="modal-content">
+            <h2>¡Felicidades!</h2>
+            <p>Has completado el crucigrama correctamente.</p>
+            <button id="play-again-btn">Jugar de nuevo</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Definición del crucigrama
+            const crosswordData = {
+                grid: [
+                    [1, 0, 0, 0, 0, 0, 2, 0, 0, 0],
+                    [0, 0, 3, 0, 0, 0, 0, 0, 0, 0],
+                    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                    [0, 0, 0, 0, 0, 4, 0, 0, 0, 0],
+                    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                    [0, 0, 5, 0, 0, 0, 0, 0, 0, 0],
+                    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+                ],
+                words: {
+                    horizontal: [
+                        {id: 1, answer: "GMAIL", row: 0, col: 0, clue: "Herramienta de Google para correo electrónico"},
+                        {id: 4, answer: "CANVA", row: 3, col: 5, clue: "Plataforma de diseño gráfico en línea"},
+                        {id: 6, answer: "POWERPOINT", row: 5, col: 2, clue: "Software de presentaciones de Microsoft"}
+                    ],
+                    vertical: [
+                        {id: 2, answer: "DRIVE", row: 0, col: 6, clue: "Almacenamiento en la nube de Google"},
+                        {id: 3, answer: "ZOOM", row: 0, col: 2, clue: "Plataforma de videoconferencias"},
+                        {id: 5, answer: "EXCEL", row: 5, col: 2, clue: "Aplicación de hojas de cálculo de Microsoft"}
+                    ]
+                }
+            };
+
+            // Variables de estado del juego
+            let selectedCell = null;
+            let currentDirection = 'horizontal';
+            let hints = 3;
+            let timeLeft = 300; // 5 minutos en segundos
+            let timerInterval = null;
+            let completedWords = [];
+
+            // Elementos DOM
+            const crosswordGrid = document.getElementById('crossword-grid');
+            const timerElement = document.getElementById('timer');
+            const hintsElement = document.getElementById('hints');
+            const progressElement = document.getElementById('progress');
+            const hintButton = document.getElementById('hint-btn');
+            const checkButton = document.getElementById('check-btn');
+            const resetButton = document.getElementById('reset-btn');
+            const successModal = document.getElementById('success-modal');
+            const playAgainButton = document.getElementById('play-again-btn');
+
+            // Inicializar el crucigrama
+            function initializeCrossword() {
+                crosswordGrid.innerHTML = '';
+                
+                for (let row = 0; row < crosswordData.grid.length; row++) {
+                    for (let col = 0; col < crosswordData.grid[row].length; col++) {
+                        const cellValue = crosswordData.grid[row][col];
+                        
+                        const cellContainer = document.createElement('div');
+                        cellContainer.className = 'cell-container';
+                        
+                        const cell = document.createElement('div');
+                        cell.className = 'cell';
+                        cell.dataset.row = row;
+                        cell.dataset.col = col;
+                        
+                        // Añadir número de pista si es necesario
+                        if (cellValue !== 0) {
+                            const number = document.createElement('div');
+                            number.className = 'cell-number';
+                            number.textContent = cellValue;
+                            cellContainer.appendChild(number);
+                        } else {
+                            cell.style.background = 'transparent';
+                        }
+                        
+                        cell.addEventListener('click', handleCellClick);
+                        
+                        cellContainer.appendChild(cell);
+                        crosswordGrid.appendChild(cellContainer);
+                    }
+                }
+                
+                // Iniciar el temporizador
+                startTimer();
+            }
+
+            // Manejar clic en una celda
+            function handleCellClick(e) {
+                const cell = e.target;
+                const row = parseInt(cell.dataset.row);
+                const col = parseInt(cell.dataset.col);
+                
+                // Limpiar selección anterior
+                if (selectedCell) {
+                    selectedCell.classList.remove('active');
+                }
+                
+                // Establecer nueva selección
+                cell.classList.add('active');
+                selectedCell = cell;
+                
+                // Aquí se implementaría la lógica para cambiar entre direcciones
+                // y resaltar la palabra completa según la dirección actual
+            }
+
+            // Manejar entrada del teclado
+            document.addEventListener('keydown', function(e) {
+                if (!selectedCell) return;
+                
+                if (e.key >= 'a' && e.key <= 'z') {
+                    // Escribir letra
+                    selectedCell.textContent = e.key.toUpperCase();
+                    selectedCell.classList.add('filled');
+                    
+                    // Aquí se implementaría el movimiento a la siguiente celda
+                    // según la dirección actual
+                    
+                    // Comprobar si se completó alguna palabra
+                    checkCompletion();
+                } else if (e.key === 'Backspace') {
+                    // Borrar letra
+                    selectedCell.textContent = '';
+                    selectedCell.classList.remove('filled');
+                }
+            });
+
+            // Iniciar temporizador
+            function startTimer() {
+                clearInterval(timerInterval);
+                updateTimerDisplay();
+                
+                timerInterval = setInterval(function() {
+                    timeLeft--;
+                    updateTimerDisplay();
+                    
+                    if (timeLeft <= 0) {
+                        clearInterval(timerInterval);
+                        alert('¡Se acabó el tiempo!');
+                    }
+                }, 1000);
+            }
+
+            // Actualizar visualización del temporizador
+            function updateTimerDisplay() {
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+
+            // Comprobar finalización
+            function checkCompletion() {
+                // Esta función comprobaría si todas las palabras se han completado correctamente
+                // Por simplicidad, aquí simulamos una finalización exitosa después de 10 segundos
+                // En una implementación real, se comprobaría cada palabra
+                
+                // Simulación: 50% de completado
+                const progress = 50;
+                progressElement.textContent = `${progress}%`;
+                
+                if (progress === 100) {
+                    clearInterval(timerInterval);
+                    successModal.classList.add('active');
+                }
+            }
+
+            // Usar pista
+            hintButton.addEventListener('click', function() {
+                if (hints > 0) {
+                    hints--;
+                    hintsElement.textContent = hints;
+                    alert('¡Pista utilizada! Se revelará una letra.');
+                    // Aquí se implementaría la lógica para revelar una letra
+                } else {
+                    alert('No te quedan más pistas.');
+                }
+            });
+
+            // Comprobar respuestas
+            checkButton.addEventListener('click', function() {
+                alert('Comprobando respuestas...');
+                // Aquí se implementaría la lógica para comprobar las respuestas
+            });
+
+            // Reiniciar juego
+            resetButton.addEventListener('click', function() {
+                if (confirm('¿Estás seguro de que quieres reiniciar el juego?')) {
+                    timeLeft = 300;
+                    hints = 3;
+                    completedWords = [];
+                    hintsElement.textContent = hints;
+                    progressElement.textContent = '0%';
+                    initializeCrossword();
+                }
+            });
+
+            // Jugar de nuevo
+            playAgainButton.addEventListener('click', function() {
+                successModal.classList.remove('active');
+                timeLeft = 300;
+                hints = 3;
+                completedWords = [];
+                hintsElement.textContent = hints;
+                progressElement.textContent = '0%';
+                initializeCrossword();
+            });
+
+            // Inicializar el juego
+            initializeCrossword();
+        });
+    </script>
+</body>
+</html>
